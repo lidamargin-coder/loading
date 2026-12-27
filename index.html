@@ -61,7 +61,13 @@ function who(id) {
   if (asked || !/^7656119\d{10}$/.test(id || "")) return;
   asked = true;
   if (!RELAY) return;
-  var s = document.createElement("script"); s.src = RELAY + "?id=" + id; document.body.appendChild(s);
+  ask(id, true);
+}
+// Сначала без входа в Google: когда в браузере открыто несколько аккаунтов, обычный запрос не проходит
+function ask(id, anonymous) {
+  var s = document.createElement("script");
+  if (anonymous) { s.crossOrigin = "anonymous"; s.onerror = function () { ask(id, false); }; }
+  s.src = RELAY + "?id=" + id; document.body.appendChild(s);
 }
 window.onProfile = function (p) {
   if (p.name) put("hello", "Привет, " + p.name + "!");
